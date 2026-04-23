@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RiskScope • Evaluador de Acciones en Tiempo Real</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="hero-kicker">RISK INTELLIGENCE · MERCADO EN VIVO</div>
+  <h1>RiskScope</h1>
+  <p>Una lectura clara para decidir si conviene entrar hoy, con catalizadores, contexto macro, valuación y riesgo real en una interfaz más simple y premium.</p>
+  <div class="hero-strip">
+    <div class="hero-strip-item">
+      <span>Cobertura</span>
+      <strong>Acciones, noticias y eventos</strong>
+    </div>
+    <div class="hero-strip-item">
+      <span>Enfoque</span>
+      <strong>Timing de entrada</strong>
+    </div>
+    <div class="hero-strip-item">
+      <span>Lectura</span>
+      <strong>Convicción, riesgo y plazo</strong>
+    </div>
+  </div>
+  <div class="market-ticker" id="market-ticker">
+    <span class="pulse"></span>
+    <span id="market-status">Conectando con el mercado...</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="evaluador">Evaluador</button>
+  <button class="tab" data-tab="smallcaps">Small Caps</button>
+  <button class="tab" data-tab="geopolitica">Contexto Global</button>
+</div>
+
+<!-- ==================== EVALUADOR ==================== -->
+<div class="panel active" id="evaluador">
+  <div class="section-head">
+    <div>
+      <h2>Evaluador de Favorabilidad</h2>
+      <p class="subtitle">Analiza cualquier ticker en vivo, sigue las oportunidades que importan y obtén una respuesta directa sobre si hoy conviene comprar, mantener o evitar.</p>
+    </div>
+    <div class="section-caption">
+      <span>Motor de decisión</span>
+      <strong>Momentum · Valuación · Riesgo · Catalizadores</strong>
+    </div>
+  </div>
+
+  <div id="hero-top-picks" class="hero-picks">
+    <div class="hero-loading">Calculando las mejores oportunidades del día...</div>
+  </div>
+
+  <div class="open-universe-grid">
+    <div class="open-universe-card">
+      <div class="hero-label">SCREENER AVANZADO</div>
+      <h3>Analiza cualquier accion listada</h3>
+      <p class="subtitle compact">Busca por ticker o empresa, abre el analisis en vivo y agregala a tu cobertura personalizada.</p>
+      <div class="live-search-bar">
+        <input type="text" id="live-search-query" placeholder="Ej. AAPL, MercadoLibre, Visa..." autocomplete="off">
+        <button class="btn-primary" id="live-search-btn">Analizar</button>
+      </div>
+      <div id="live-search-results" class="live-search-results"></div>
+      <div class="watchlist-block">
+        <div class="watchlist-head">
+          <span>Cobertura personalizada</span>
+          <span id="watchlist-count">0 tickers extra</span>
+        </div>
+        <div id="watchlist-chips" class="watchlist-chips"></div>
+      </div>
+    </div>
+    <div class="open-universe-card">
+      <div class="hero-label">CONTEXTO DE MERCADO</div>
+  <div id="macro-dashboard" class="macro-dashboard">
+        <div class="hero-loading">Leyendo tasas, mercado y sectores en vivo...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="event-calendar" class="event-calendar">
+    <div class="hero-loading">Construyendo calendario de eventos que mueven mercado...</div>
+  </div>
+
+  <!-- MOVIMIENTOS DEL DÍA: Gainers / Losers del mercado real -->
+  <div id="market-movers" class="market-movers">
+    <div class="hero-loading">Escaneando movimientos del mercado...</div>
+  </div>
+
+  <div id="market-news-radar" class="market-news-radar">
+    <div class="hero-loading">Armando radar de noticias relevantes...</div>
+  </div>
+
+  <div id="tracking-panel" class="tracking-panel">
+    <div class="hero-loading">Construyendo historial y credibilidad del modelo...</div>
+  </div>
+
+  <div class="screener-shell">
+    <div class="shell-head">
+      <div>
+        <div class="hero-label">MONITOR PRINCIPAL</div>
+        <h3>Tabla de oportunidades y riesgo</h3>
+      </div>
+      <div id="screener-status" class="screener-status"></div>
+    </div>
+
+    <div class="filters-bar">
+      <div class="filter-group">
+        <label>Buscar</label>
+        <input type="text" id="filter-search" placeholder="Ticker o nombre..." oninput="aplicarFiltros()">
+      </div>
+      <div class="filter-group">
+        <label>Sector</label>
+        <select id="filter-sector" onchange="aplicarFiltros()">
+          <option value="all">Todos los sectores</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Ordenar por</label>
+        <select id="filter-sort" onchange="aplicarFiltros()">
+          <option value="analysis">Favorabilidad</option>
+          <option value="chg1M">Cambio 1 mes</option>
+          <option value="chg6M">Cambio 6 meses</option>
+          <option value="valuation">Valuación</option>
+          <option value="risk">Riesgo</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Dirección</label>
+        <select id="filter-dir" onchange="aplicarFiltros()">
+          <option value="desc">Mayor a menor</option>
+          <option value="asc">Menor a mayor</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Puntaje mínimo: <span id="minscore-val">0</span></label>
+        <input type="range" id="filter-minscore" min="0" max="90" step="5" value="0"
+               oninput="document.getElementById('minscore-val').textContent = this.value; aplicarFiltros();">
+      </div>
+      <div class="filter-group" style="justify-content:flex-end;">
+        <button class="secondary" onclick="limpiarFiltros()">Limpiar</button>
+        <button class="btn-primary" onclick="refrescarScreener()" style="margin-left:8px;">Actualizar</button>
+      </div>
+    </div>
+
+    <div class="screener-table-wrap">
+      <table class="screener-table">
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Empresa</th>
+            <th>Sector</th>
+            <th>Precio</th>
+            <th>1M</th>
+            <th>6M</th>
+            <th>Valuación</th>
+            <th>Riesgo</th>
+            <th>Hoy</th>
+          </tr>
+        </thead>
+        <tbody id="screener-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="table-footnote">
+    Haz clic en cualquier fila para ver favorabilidad, probabilidad estimada, tesis de inversión, background de la empresa, riesgo real y alertas.
+  </p>
+</div>
+
+<!-- ==================== SMALL-CAPS ==================== -->
+<div class="panel" id="smallcaps">
+  <h2>Small Caps y Growth</h2>
+  <p class="subtitle">Acciones pequeñas/medianas con alto potencial de movimiento. Más volátiles, pero con más espacio para subir (o caer). Ideales para una porción pequeña del portafolio.</p>
+
+  <div class="info-box">
+    <strong>Advertencia:</strong> Las small-caps son <em>significativamente más riesgosas</em>. Pueden subir 50% en un mes, pero también caer 50%. No pongas aquí dinero que no estés dispuesto a perder.
+  </div>
+
+  <div id="smallcaps-status" class="screener-status"></div>
+
+  <div class="filters-bar" style="grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));">
+    <div class="filter-group">
+      <label>Buscar</label>
+      <input type="text" id="sc-filter-search" placeholder="Ticker o nombre..." oninput="aplicarFiltrosSmall()">
+    </div>
+    <div class="filter-group">
+      <label>Ordenar por</label>
+      <select id="sc-filter-sort" onchange="aplicarFiltrosSmall()">
+        <option value="chg1M">Cambio 1 mes</option>
+        <option value="chg1W">Cambio 1 semana</option>
+        <option value="chg3M">Cambio 3 meses</option>
+        <option value="chg1Y">Cambio 1 año</option>
+        <option value="score">Puntaje</option>
+        <option value="volumeRatio">Volumen inusual</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Dirección</label>
+      <select id="sc-filter-dir" onchange="aplicarFiltrosSmall()">
+        <option value="desc">Mayor a menor</option>
+        <option value="asc">Menor a mayor</option>
+      </select>
+    </div>
+    <div class="filter-group" style="justify-content:flex-end;">
+      <button class="btn-primary" onclick="refrescarSmallcaps()">Actualizar</button>
+    </div>
+  </div>
+
+  <div class="screener-table-wrap">
+    <table class="screener-table">
+      <thead>
+        <tr>
+          <th>Ticker</th>
+          <th>Nombre</th>
+          <th>Sector</th>
+          <th>Precio</th>
+          <th>1S</th>
+          <th>1M</th>
+          <th>3M</th>
+          <th>Tendencia</th>
+          <th>Puntaje</th>
+        </tr>
+      </thead>
+      <tbody id="smallcaps-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== CONTEXTO GEOPOLÍTICO ==================== -->
+<div class="panel" id="geopolitica">
+  <h2>Contexto Global Actual</h2>
+  <p class="subtitle">Radar global 100% en vivo: prioriza solo lo que acaba de ganar relevancia en mercado, con plazo probable de impacto, confianza y sectores/tickers expuestos.</p>
+
+  <div id="geo-summary-board" class="geo-summary-board">
+    <div class="hero-loading">Construyendo tablero global en vivo...</div>
+  </div>
+  <div id="geo-cards-grid"></div>
+
+</div>
+
+<!-- ==================== MODAL DE DETALLE ==================== -->
+<div id="stock-detail-modal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" onclick="cerrarDetalle()">✕</button>
+    <div id="stock-detail-content"></div>
+  </div>
+</div>
+
+<footer>
+  <p><strong>RiskScope</strong> — Evaluador de inversiones en tiempo real</p>
+  <p>Datos: Yahoo Finance (15 min de retraso) · Radar global y calendario de eventos en vivo</p>
+  <p><em>Esta herramienta es educativa. Las decisiones de inversión son responsabilidad tuya.</em></p>
+</footer>
+
+</div>
+
+<!-- Contenedor de alertas flotantes -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="app.js"></script>
+<script src="analysis-engine.js"></script>
+<script src="screener.js"></script>
+<script src="smallcaps.js"></script>
+<script src="geopolitica.js"></script>
+<script src="movers.js"></script>
+</body>
+</html>
